@@ -1,8 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
 <title>Damage Calculator</title>
 
 <style>
@@ -17,13 +19,19 @@
     --green: #4ade80;
 }
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     padding: 28px 16px;
     min-height: 100vh;
-    background: radial-gradient(ellipse at top, #172849, var(--bg) 55%);
+    background: radial-gradient(
+        ellipse at top,
+        #172849,
+        var(--bg) 55%
+    );
     color: var(--text);
     font-family: system-ui, sans-serif;
 }
@@ -33,7 +41,9 @@ body {
     margin: auto;
 }
 
-header { margin-bottom: 22px; }
+header {
+    margin-bottom: 22px;
+}
 
 .eyebrow {
     color: var(--accent);
@@ -42,16 +52,27 @@ header { margin-bottom: 22px; }
     letter-spacing: .16em;
 }
 
-h1 { font-size: 36px; }
+h1 {
+    font-size: 36px;
+    margin: 6px 0;
+}
 
-.sub, .hint { color: var(--muted); }
+.sub,
+.hint {
+    color: var(--muted);
+}
 
 .card {
-    background: linear-gradient(160deg, #152138, #0d1526);
+    background: linear-gradient(
+        160deg,
+        #152138,
+        #0d1526
+    );
     border: 1px solid var(--line);
     border-radius: 18px;
     padding: 20px;
     margin: 14px 0;
+    box-shadow: 0 16px 45px #0003;
 }
 
 h2 {
@@ -59,10 +80,15 @@ h2 {
     font-size: 17px;
 }
 
-.grid, .result {
+.grid,
+.result {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
+}
+
+.field {
+    min-width: 0;
 }
 
 label {
@@ -82,6 +108,15 @@ input {
     font: inherit;
 }
 
+input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+input::placeholder {
+    color: #71829c;
+}
+
 .choices {
     display: flex;
     flex-wrap: wrap;
@@ -92,22 +127,27 @@ input {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px;
+    padding: 10px 13px;
     border: 1px solid #34445f;
     border-radius: 10px;
     background: #0a1222;
+    color: var(--text);
     cursor: pointer;
 }
 
 .choice input {
     width: auto;
+    accent-color: var(--accent);
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 .hint {
     font-size: 12px;
-    line-height: 1.5;
+    line-height: 1.6;
+    margin-top: 12px;
 }
 
 button {
@@ -116,11 +156,19 @@ button {
     margin-top: 18px;
     border: 0;
     border-radius: 12px;
-    background: linear-gradient(90deg, #0284c7, #2563eb);
+    background: linear-gradient(
+        90deg,
+        #0284c7,
+        #2563eb
+    );
     color: white;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.1);
 }
 
 .stat {
@@ -143,115 +191,214 @@ button {
     overflow-wrap: anywhere;
 }
 
-.total {
+.main-total {
+    grid-column: 1 / -1;
     border-color: #23764b;
     background: #103b30;
-    grid-column: 1 / -1;
 }
 
-.total strong {
+.main-total strong {
     color: var(--green);
     font-size: 30px;
 }
 
-@media(max-width:520px) {
-    .grid, .result {
+.true-total {
+    border-color: #2563eb;
+    background: #102343;
+}
+
+.true-total strong {
+    color: var(--accent);
+    font-size: 30px;
+}
+
+@media(max-width: 520px) {
+    .grid,
+    .result {
         grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 16px;
     }
 }
 </style>
 </head>
 
 <body>
+
 <main class="wrap">
 
 <header>
     <div class="eyebrow">DAMAGE ANALYSIS TOOL</div>
     <h1>⚔ Damage Calculator</h1>
-    <p class="sub">คำนวณดาเมจโจมตี คริติคอล และ True Damage</p>
+    <p class="sub">
+        คำนวณดาเมจโจมตี คริติคอล และ True Damage
+    </p>
 </header>
 
+<!-- ประเภทการโจมตี -->
 <section class="card">
+
     <h2>1. ประเภทการโจมตี</h2>
 
     <div class="choices">
+
         <label class="choice">
-            <input type="radio" name="type" value="magic" checked>
+            <input
+                type="radio"
+                name="type"
+                value="magic"
+                checked
+            >
             Magic Damage
         </label>
 
         <label class="choice">
-            <input type="radio" name="type" value="physical">
+            <input
+                type="radio"
+                name="type"
+                value="physical"
+            >
             Physical Damage
         </label>
+
     </div>
+
 </section>
 
+<!-- ค่าสถานะ -->
 <section class="card">
+
     <h2>2. ค่าสถานะ</h2>
 
     <div class="grid">
-        <div>
-            <label>พลังโจมตี (ATK)</label>
-            <input id="attack" type="number" min="0" value="0">
+
+        <div class="field">
+            <label for="attack">
+                พลังโจมตี (ATK)
+            </label>
+
+            <input
+                id="attack"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="กรอกพลังโจมตี"
+            >
         </div>
 
-        <div>
-            <label>โอกาสคริติคอล (%)</label>
-            <input id="critChance" type="number" min="0" max="100" value="0">
+        <div class="field">
+            <label for="critChance">
+                โอกาสคริติคอล (%)
+            </label>
+
+            <input
+                id="critChance"
+                type="number"
+                min="0"
+                max="100"
+                step="any"
+                placeholder="กรอกโอกาสคริติคอล"
+            >
         </div>
 
-        <div>
-            <label>ตัวคูณคริติคอล (เช่น 2 = 2 เท่า)</label>
-            <input id="critMultiplier" type="number" min="0" step="any" value="2">
+        <div class="field">
+            <label for="critMultiplier">
+                ตัวคูณคริติคอล (เช่น 2 = 2 เท่า)
+            </label>
+
+            <input
+                id="critMultiplier"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="กรอกตัวคูณคริติคอล"
+            >
         </div>
+
     </div>
+
 </section>
 
+<!-- Miracle Timepiece -->
 <section class="card" id="itemCard">
+
     <h2>3. ไอเทม Miracle Timepiece</h2>
 
     <div class="choices">
+
         <label class="choice">
-            <input type="radio" name="item" value="yes">
+            <input
+                type="radio"
+                name="item"
+                value="yes"
+            >
             ใส่ไอเทม
         </label>
 
         <label class="choice">
-            <input type="radio" name="item" value="no" checked>
+            <input
+                type="radio"
+                name="item"
+                value="no"
+                checked
+            >
             ไม่ได้ใส่
         </label>
+
     </div>
 
     <div id="readyWrap" class="hidden">
+
         <p>เอฟเฟกต์พร้อมทำงานในการโจมตีครั้งนี้หรือไม่?</p>
 
         <div class="choices">
+
             <label class="choice">
-                <input type="radio" name="ready" value="yes" checked>
+                <input
+                    type="radio"
+                    name="ready"
+                    value="yes"
+                    checked
+                >
                 พร้อม
             </label>
 
             <label class="choice">
-                <input type="radio" name="ready" value="no">
+                <input
+                    type="radio"
+                    name="ready"
+                    value="no"
+                >
                 ยังไม่พร้อม
             </label>
+
         </div>
+
     </div>
 
     <p class="hint">
-        Miracle Timepiece:
-        เพิ่ม True Damage 115% ในการโจมตีเวทครั้งถัดไป
-        โดย True Damage เป็นดาเมจแยกและไม่ติดคริติคอล
+        Miracle Timepiece เพิ่ม True Damage 115%
+        ในการโจมตีเวทครั้งถัดไป
+        โดย True Damage จะแสดงแยกจากดาเมจหลัก
+        และไม่ติดคริติคอล
     </p>
+
 </section>
 
-<button id="calculate">คำนวณดาเมจ</button>
+<!-- ปุ่มคำนวณ -->
+<button id="calculate">
+    คำนวณดาเมจ
+</button>
 
+<!-- ผลดาเมจหลัก -->
 <section class="card">
-    <h2>ผลการคำนวณ</h2>
+
+    <h2>4. ผลการคำนวณดาเมจหลัก</h2>
 
     <div class="result">
+
         <div class="stat">
             <span>Normal Damage</span>
             <strong id="normalOut">-</strong>
@@ -262,87 +409,135 @@ button {
             <strong id="critOut">-</strong>
         </div>
 
-        <div class="stat">
-            <span>Expected Main Damage</span>
+        <div class="stat main-total">
+            <span>EXPECTED MAIN DAMAGE</span>
             <strong id="mainOut">-</strong>
         </div>
 
-        <div class="stat">
-            <span>Separate True Damage</span>
-            <strong id="trueOut">-</strong>
-        </div>
-
-        <div class="stat total">
-            <span>TOTAL EXPECTED DAMAGE</span>
-            <strong id="totalOut">-</strong>
-        </div>
     </div>
 
-    <p class="hint" id="status">
-        กรอกค่าสถานะแล้วกดคำนวณ
+    <p class="hint">
+        ดาเมจหลักคำนวณจาก ATK และโอกาสคริติคอล
     </p>
+
 </section>
+
+<!-- ผล Miracle Timepiece แยก -->
+<section class="card">
+
+    <h2>5. Miracle Timepiece Damage</h2>
+
+    <div class="stat true-total">
+
+        <span>SEPARATE TRUE DAMAGE</span>
+
+        <strong id="trueOut">-</strong>
+
+    </div>
+
+    <p class="hint">
+        True Damage จาก Miracle Timepiece
+        แสดงแยกต่างหาก ไม่ถูกนำไปรวมกับดาเมจหลัก
+    </p>
+
+</section>
+
+<p class="hint" id="status">
+    กรุณากรอกข้อมูลให้ครบทุกช่อง
+</p>
 
 </main>
 
 <script>
 
+// ตัวช่วยเรียกใช้งาน Element
 const $ = id => document.getElementById(id);
 
+// อ่านค่าตัวเลือกที่ถูกเลือก
 const selected = name =>
     document.querySelector(
         `input[name="${name}"]:checked`
     )?.value;
 
+// จัดรูปแบบตัวเลข
 const format = value =>
     value.toLocaleString("en-US", {
         maximumFractionDigits: 2
     });
 
+// แสดงหรือซ่อนส่วนไอเทม
 function updateVisibility() {
 
     const magic = selected("type") === "magic";
 
     $("itemCard").classList.toggle(
-        "hidden", !magic
+        "hidden",
+        !magic
     );
 
     $("readyWrap").classList.toggle(
         "hidden",
         !magic || selected("item") !== "yes"
     );
+
 }
 
+// ฟังก์ชันคำนวณดาเมจ
 function calculate() {
 
-    const atk = Number($("attack").value);
-    const chance = Number($("critChance").value);
-    const multiplier = Number($("critMultiplier").value);
+    const attackValue = $("attack").value;
+    const chanceValue = $("critChance").value;
+    const multiplierValue = $("critMultiplier").value;
 
+    // ตรวจสอบช่องว่าง
     if (
-        !Number.isFinite(atk) || atk < 0 ||
-        !Number.isFinite(chance) || chance < 0 || chance > 100 ||
-        !Number.isFinite(multiplier) || multiplier < 0
+        attackValue === "" ||
+        chanceValue === "" ||
+        multiplierValue === ""
     ) {
+
         $("status").textContent =
-            "กรุณาตรวจสอบค่า ATK, Critical Chance และ Critical Multiplier";
+            "กรุณากรอกข้อมูลให้ครบทุกช่อง";
+
         return;
     }
 
+    const atk = Number(attackValue);
+    const chance = Number(chanceValue);
+    const multiplier = Number(multiplierValue);
+
+    // ตรวจสอบค่าที่กรอก
+    if (
+        !Number.isFinite(atk) ||
+        atk < 0 ||
+        !Number.isFinite(chance) ||
+        chance < 0 ||
+        chance > 100 ||
+        !Number.isFinite(multiplier) ||
+        multiplier < 0
+    ) {
+
+        $("status").textContent =
+            "กรุณาตรวจสอบค่า ATK, Critical Chance และ Critical Multiplier";
+
+        return;
+    }
+
+    // ตรวจสอบประเภทดาเมจ
     const magic = selected("type") === "magic";
 
-    // Normal Damage
+    // ดาเมจปกติ
     const normal = atk;
 
-    // Critical Damage
+    // ดาเมจคริติคอล
     const critical = atk * multiplier;
 
-    // Expected Main Damage
+    // ดาเมจหลักเฉลี่ยตามโอกาสคริติคอล
     const main =
         normal * (1 - chance / 100) +
         critical * (chance / 100);
 
-    // Miracle Timepiece
+    // คำนวณ True Damage จาก Miracle Timepiece
     let trueDamage = 0;
 
     if (
@@ -350,37 +545,56 @@ function calculate() {
         selected("item") === "yes" &&
         selected("ready") === "yes"
     ) {
+
         trueDamage = atk * 1.15;
+
     }
 
-    // True Damage แยก ไม่ติด Critical
-    const total = main + trueDamage;
+    // แสดงผลดาเมจหลัก
+    $("normalOut").textContent =
+        format(normal);
 
-    // Display Result
-    $("normalOut").textContent = format(normal);
-    $("critOut").textContent = format(critical);
-    $("mainOut").textContent = format(main);
-    $("trueOut").textContent = format(trueDamage);
-    $("totalOut").textContent = format(total);
+    $("critOut").textContent =
+        format(critical);
 
+    $("mainOut").textContent =
+        format(main);
+
+    // แสดง True Damage แยก
+    // ไม่รวมกับดาเมจหลัก
+    $("trueOut").textContent =
+        format(trueDamage);
+
+    // ข้อความสถานะ
     $("status").textContent =
         trueDamage > 0
-        ? "เพิ่ม True Damage 115% แยกจากดาเมจหลักแล้ว"
-        : "ไม่มีโบนัส True Damage ในการโจมตีครั้งนี้";
+        ? "Miracle Timepiece ทำงาน: เพิ่ม True Damage 115% แยกจากดาเมจหลัก"
+        : "ไม่มีโบนัส True Damage จาก Miracle Timepiece ในการโจมตีครั้งนี้";
+
 }
 
-// Event Listeners
+// ตรวจจับการเปลี่ยนตัวเลือก
 document.querySelectorAll(
     'input[name="type"], input[name="item"], input[name="ready"]'
 ).forEach(input => {
-    input.addEventListener("change", updateVisibility);
+
+    input.addEventListener(
+        "change",
+        updateVisibility
+    );
+
 });
 
-$("calculate").addEventListener("click", calculate);
+// ปุ่มคำนวณ
+$("calculate").addEventListener(
+    "click",
+    calculate
+);
 
+// เริ่มต้นโปรแกรม
 updateVisibility();
-calculate();
 
 </script>
+
 </body>
 </html>
