@@ -1,44 +1,18 @@
-# Damage Calculator (C)
+# Damage Calculator
 
-A command-line damage calculator written in C.
+A browser-based damage calculator for GitHub Pages.
 
-## Features
-- Select Magic Damage or Physical Damage.
-- Enter attack damage, critical chance, and critical multiplier.
-- For Magic Damage, optionally check whether Final Hour is equipped.
-- If equipped, check whether the Final Hour effect is ready.
-- When ready, add separate True Damage equal to 115% of base attack.
-- True Damage is added separately and does not receive the critical multiplier.
-- Calculate expected main damage using the critical chance.
+## Publish with GitHub Pages
+1. Upload `index.html` to the root of your repository (same level as `README.md`).
+2. Open repository **Settings**.
+3. Select **Pages** in the left sidebar.
+4. Under **Build and deployment**, choose **Deploy from a branch**.
+5. Select branch `main` and folder `/ (root)`, then click **Save**.
+6. Wait for GitHub Pages to publish the site. The URL will be shown in the Pages settings.
 
-## Compile and run
+## Calculation model
+- Expected main damage = ATK × (1 − crit chance) + (ATK × crit multiplier × crit chance).
+- If Magic Damage is selected, Final Hour is equipped, and its effect is ready, separate True Damage = ATK × 1.15.
+- True Damage is added separately and is not multiplied by critical damage.
 
-With GCC:
-
-```bash
-gcc damage_calculator.c -o damage_calculator
-./damage_calculator
-```
-
-On Windows:
-
-```bash
-gcc damage_calculator.c -o damage_calculator.exe
-damage_calculator.exe
-```
-
-## Calculation assumptions
-
-Expected Main Damage:
-
-`ATK * (1 - Critical Chance) + (ATK * Critical Multiplier * Critical Chance)`
-
-Final Hour True Damage when equipped and ready:
-
-`ATK * 1.15`
-
-Total Expected Damage:
-
-`Expected Main Damage + True Damage`
-
-The program models Final Hour as a separate True Damage hit and assumes its 115% bonus is based on base attack. Confirm the game's exact tooltip mechanics if the in-game calculation differs.
+The 115% calculation assumes the bonus is based on base ATK. Verify the game's exact damage formula if its combat result differs.

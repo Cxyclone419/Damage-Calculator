@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>Damage Calculator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a2d;
+      --panel2: #0e1628;
+      --line: #26344d;
+      --text: #edf4ff;
+      --muted: #9aaac2;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --yellow: #facc15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px;
+      background: radial-gradient(ellipse at top, #172849 0%, var(--bg) 55%);
+      color: var(--text); font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .wrap { width: min(760px, 100%); margin: 0 auto; }
+    header { margin-bottom: 22px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .16em; }
+    h1 { margin: 6px 0; font-size: clamp(28px, 5vw, 40px); }
+    .sub { color: var(--muted); margin: 0; }
+    .card {
+      background: linear-gradient(160deg, rgba(21,33,56,.98), rgba(13,21,38,.98));
+      border: 1px solid var(--line); border-radius: 18px;
+      padding: 20px; margin: 14px 0; box-shadow: 0 16px 45px #0003;
+    }
+    h2 { margin: 0 0 16px; font-size: 17px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+    label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 7px; }
+    input, select {
+      width: 100%; padding: 12px 13px; border-radius: 10px;
+      border: 1px solid #34445f; background: #0a1222; color: var(--text);
+      font: inherit; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #38bdf822; }
+    .field { min-width: 0; }
+    .choices { display: flex; flex-wrap: wrap; gap: 9px; }
+    .choice {
+      display: flex; align-items: center; gap: 8px; padding: 10px 13px;
+      border: 1px solid #34445f; border-radius: 10px; background: #0a1222;
+      color: var(--text); cursor: pointer;
+    }
+    .choice input { width: auto; accent-color: var(--accent); }
+    .hidden { display: none !important; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 10px 0 0; }
+    button {
+      width: 100%; border: 0; border-radius: 12px; padding: 14px;
+      background: linear-gradient(90deg, #0284c7, #2563eb); color: white;
+      font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 18px;
+    }
+    button:hover { filter: brightness(1.1); }
+    .result { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .stat { background: #0a1222; border: 1px solid #26344d; border-radius: 12px; padding: 13px; }
+    .stat span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .stat strong { font-size: clamp(16px, 3vw, 21px); overflow-wrap: anywhere; }
+    .total { border-color: #23764b; background: linear-gradient(135deg, #103b30, #0a211f); }
+    .total strong { color: var(--green); font-size: clamp(23px, 5vw, 32px); }
+    .foot { color: var(--muted); font-size: 12px; text-align: center; line-height: 1.6; margin-top: 20px; }
+    @media (max-width: 520px) { .grid, .result { grid-template-columns: 1fr; } .card { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">DAMAGE ANALYSIS TOOL</div>
+      <h1>⚔ Damage Calculator</h1>
+      <p class="sub">คำนวณดาเมจโจมตี คริติคอล และ True Damage</p>
+    </header>
+
+    <section class="card">
+      <h2>1. ประเภทการโจมตี</h2>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="type" value="magic" checked> Magic Damage</label>
+        <label class="choice"><input type="radio" name="type" value="physical"> Physical Damage</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. ค่าสถานะ</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="attack">พลังโจมตี (ATK)</label>
+          <input id="attack" type="number" min="0" step="any" value="1720000">
+        </div>
+        <div class="field">
+          <label for="critChance">โอกาสคริติคอล (%)</label>
+          <input id="critChance" type="number" min="0" max="100" step="any" value="50">
+        </div>
+        <div class="field">
+          <label for="critMultiplier">ตัวคูณคริติคอล (เช่น 2 = 2 เท่า)</label>
+          <input id="critMultiplier" type="number" min="0" step="any" value="2">
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="finalHourCard">
+      <h2>3. ไอเทม Final Hour</h2>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="item" value="yes"> ใส่ไอเทม</label>
+        <label class="choice"><input type="radio" name="item" value="no" checked> ไม่ได้ใส่</label>
+      </div>
+      <div id="readyWrap" class="hidden" style="margin-top:14px">
+        <label>เอฟเฟกต์พร้อมทำงานในการโจมตีครั้งนี้หรือไม่?</label>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="ready" value="yes" checked> พร้อม</label>
+          <label class="choice"><input type="radio" name="ready" value="no"> ยังไม่พร้อม</label>
+        </div>
+      </div>
+      <p class="hint">เมื่อเป็น Magic Damage และใส่ Final Hour โดยเอฟเฟกต์พร้อม ระบบจะเพิ่ม True Damage แยกอีก 115% ของ ATK ตามสมมติฐานที่ใช้ในเครื่องคำนวณนี้</p>
+    </section>
+
+    <button id="calculate">คำนวณดาเมจ</button>
+
+    <section class="card" aria-live="polite">
+      <h2>ผลการคำนวณ</h2>
+      <div class="result">
+        <div class="stat"><span>ดาเมจปกติ</span><strong id="normalOut">1,720,000</strong></div>
+        <div class="stat"><span>ดาเมจเมื่อคริติคอล</span><strong id="critOut">3,440,000</strong></div>
+        <div class="stat"><span>ดาเมจหลักเฉลี่ย</span><strong id="mainOut">2,580,000</strong></div>
+        <div class="stat"><span>True Damage (แยก / ไม่คริ)</span><strong id="trueOut">0</strong></div>
+        <div class="stat total" style="grid-column:1/-1"><span>ดาเมจรวมเฉลี่ยที่คาดหวัง</span><strong id="totalOut">2,580,000</strong></div>
+      </div>
+      <p class="hint" id="status">คำนวณจากโอกาสคริติคอลแบบค่าเฉลี่ย ไม่ใช่การรับประกันว่าทุกครั้งจะได้ตัวเลขนี้</p>
+    </section>
+
+    <p class="foot">Final Hour: อ้างอิงเอฟเฟกต์ที่ผู้ใช้ระบุว่าเพิ่ม True Damage 115% ในการโจมตีเวทครั้งถัดไป<br>
+      ตัวเลขจริงในเกมอาจต่างออกไป หากเกมคิดโบนัสจากฐานดาเมจอื่น</p>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const numberFormat = (n) => n.toLocaleString("en-US", {
+      maximumFractionDigits: 2
+    });
+    const selected = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+
+    function updateVisibility() {
+      const isMagic = selected("type") === "magic";
+      $("finalHourCard").classList.toggle("hidden", !isMagic);
+      const hasItem = selected("item") === "yes";
+      $("readyWrap").classList.toggle("hidden", !isMagic || !hasItem);
+    }
+
+    function calculate() {
+      const atk = Number($("attack").value);
+      const chance = Number($("critChance").value);
+      const multiplier = Number($("critMultiplier").value);
+
+      if (!Number.isFinite(atk) || atk < 0 ||
+          !Number.isFinite(chance) || chance < 0 || chance > 100 ||
+          !Number.isFinite(multiplier) || multiplier < 0) {
+        $("status").textContent = "กรุณาตรวจสอบค่า ATK, โอกาสคริติคอล (0–100) และตัวคูณคริติคอล";
+        return;
+      }
+
+      const type = selected("type");
+      const normal = atk;
+      const critical = atk * multiplier;
+      const mainExpected = normal * (1 - chance / 100) +
+                           critical * (chance / 100);
+
+      let trueDamage = 0;
+      if (type === "magic" &&
+          selected("item") === "yes" &&
+          selected("ready") === "yes") {
+        trueDamage = atk * 1.15;
+      }
+
+      const total = mainExpected + trueDamage;
+
+      $("normalOut").textContent = numberFormat(normal);
+      $("critOut").textContent = numberFormat(critical);
+      $("mainOut").textContent = numberFormat(mainExpected);
+      $("trueOut").textContent = numberFormat(trueDamage);
+      $("totalOut").textContent = numberFormat(total);
+      $("status").textContent = trueDamage > 0
+        ? "รวม True Damage แยก 115% ของ ATK แล้ว และไม่นำไปคูณคริติคอล"
+        : "คำนวณดาเมจหลักตามโอกาสคริติคอล โดยไม่มีโบนัส True Damage";
+    }
+
+    document.querySelectorAll('input[name="type"], input[name="item"], input[name="ready"]')
+      .forEach(el => el.addEventListener("change", updateVisibility));
+    $("calculate").addEventListener("click", calculate);
+    updateVisibility();
+    calculate();
+  </script>
+</body>
+</html>
